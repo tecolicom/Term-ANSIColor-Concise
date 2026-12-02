@@ -2,7 +2,7 @@
 
 package Term::ANSIColor::Concise;
 
-our $VERSION = "3.06";
+our $VERSION = "3.07";
 
 use v5.14;
 use warnings;
@@ -537,7 +537,7 @@ Term::ANSIColor::Concise - Produce ANSI terminal sequence by concise notation
 
 =head1 VERSION
 
-Version 3.06
+Version 3.07
 
 
 =head1 DESCRIPTION
