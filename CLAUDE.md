@@ -42,8 +42,6 @@ Term::ANSIColor::Concise is a Perl module that provides a concise notation for g
 
 - **lib/Term/ANSIColor/Concise/Table.pm** - Generates visual color tables for displaying the 256-color palette.
 
-- **lib/Term/ANSIColor/Concise/Util.pm** - General utility functions shared across modules.
-
 ### Color Processing Pipeline
 
 1. **Input parsing** - Color specs are parsed (e.g., `"R"`, `"505"`, `"#FF0000"`, `"<red>+l10"`, `"hsl(240,100,50)"`)
