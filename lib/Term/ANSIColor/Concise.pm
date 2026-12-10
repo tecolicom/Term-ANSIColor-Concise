@@ -30,7 +30,8 @@ sub Color { $Color }
 
 our $NO_NO_COLOR   //= $ENV{ANSICOLOR_NO_NO_COLOR};
 our $NO_COLOR      //= !$NO_NO_COLOR && defined $ENV{NO_COLOR};
-our $RGB24         //= $ENV{ANSICOLOR_RGB24} // ($ENV{COLORTERM}//'' eq 'truecolor');
+our $RGB24         //= $ENV{ANSICOLOR_RGB24}
+    // (($ENV{COLORTERM} // '') =~ /\A(?:truecolor|24bit)\z/ ? 1 : 0);
 our $LINEAR_256    //= $ENV{ANSICOLOR_LINEAR_256};
 our $LINEAR_GRAY   //= $ENV{ANSICOLOR_LINEAR_GRAY};
 our $NO_RESET_EL   //= $ENV{ANSICOLOR_NO_RESET_EL};
@@ -1151,7 +1152,8 @@ environment is true, C<NO_COLOR> value is ignored.
 
 Function B<ansi_color> produces 256 or 24bit colors depending on the
 value of the C<$RGB24> module variable.  24bit mode is also enabled when
-the environment variable C<ANSICOLOR_RGB24> is set or C<COLORTERM> is C<truecolor>.
+the environment variable C<ANSICOLOR_RGB24> is set or C<COLORTERM> is
+C<truecolor> or C<24bit>.
 
 If the module variable C<$NO_RESET_EL> is set, or the
 C<ANSICOLOR_NO_RESET_EL> environment variable is set, the I<Erase Line> sequence is not

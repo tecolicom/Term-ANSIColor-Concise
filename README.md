@@ -605,7 +605,8 @@ See [https://no-color.org/](https://no-color.org/).
 
 Function **ansi\_color** produces 256 or 24bit colors depending on the
 value of the `$RGB24` module variable.  24bit mode is also enabled when
-the environment variable `ANSICOLOR_RGB24` is set or `COLORTERM` is `truecolor`.
+the environment variable `ANSICOLOR_RGB24` is set or `COLORTERM` is
+`truecolor` or `24bit`.
 
 If the module variable `$NO_RESET_EL` is set, or the
 `ANSICOLOR_NO_RESET_EL` environment variable is set, the _Erase Line_ sequence is not
