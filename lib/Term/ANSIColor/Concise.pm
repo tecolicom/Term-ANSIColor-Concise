@@ -444,13 +444,17 @@ sub ansi_pair {
     ($start, $end, $el);
 }
 
+# Perl 5.38 drops "state $cache = {}" given as an argument when called
+# in void context first, so it is set before the call.
 sub ansi_color {
-    cached_ansi_color(state $cache = {}, @_);
+    state $cache = {};
+    cached_ansi_color($cache, @_);
 }
 
 sub ansi_color_24 {
     local $RGB24 = 1;
-    cached_ansi_color(state $cache = {}, @_);
+    state $cache = {};
+    cached_ansi_color($cache, @_);
 }
 
 sub cached_ansi_color {
