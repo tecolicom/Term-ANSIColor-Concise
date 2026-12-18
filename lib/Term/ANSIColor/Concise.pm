@@ -24,9 +24,8 @@ use List::Util qw(min max first);
 
 use Term::ANSIColor::Concise::Transform qw(transform $mod_re);
 
-use aliased;
-my $Color = alias 'Term::ANSIColor::Concise::' . ($ENV{TAC_COLOR_PACKAGE} || 'ColorObject');
-sub Color { $Color }
+use Term::ANSIColor::Concise::Color;
+use constant Color => q(Term::ANSIColor::Concise::Color);
 
 our $NO_NO_COLOR   //= $ENV{ANSICOLOR_NO_NO_COLOR};
 our $NO_COLOR      //= !$NO_NO_COLOR && defined $ENV{NO_COLOR};
@@ -993,7 +992,7 @@ not set the hue to 180, but shifts it by 180 degrees.
 
 The color adjustment is implemented by the
 L<Term::ANSIColor::Concise::Transform> module, which uses
-L<Term::ANSIColor::Concise::ColorObject> for color space conversions.
+L<Term::ANSIColor::Concise::Color> for color space conversions.
 
 See L</LABEL COLOR FOR A BACKGROUND> for an example of modifiers that
 make a text color from its background color.
@@ -1159,6 +1158,10 @@ If the module variable C<$NO_RESET_EL> is set, or the
 C<ANSICOLOR_NO_RESET_EL> environment variable is set, the I<Erase Line> sequence is not
 produced with the RESET code.  See L</RESET SEQUENCE>.
 
+The environment variable C<TAC_COLOR_PACKAGE> selects the
+implementation of color calculation, C<ColorObject> (default) or
+C<Colouring>.  See L<Term::ANSIColor::Concise::Color>.
+
 
 =head1 COLOR TABLE
 
@@ -1290,6 +1293,11 @@ echoed arguments.
 This code and L<Getopt::EX> were originally implemented as part of
 the L<App::Greple> command.  It is still an intensive user of
 this module's capabilities and would be a good use case.
+
+=head2 L<Term::ANSIColor::Concise::Color>
+
+The color class used by this module, and the spec of its
+implementations.
 
 =head2 L<Graphics::ColorObject>
 

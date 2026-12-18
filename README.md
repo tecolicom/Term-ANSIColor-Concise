@@ -454,7 +454,7 @@ not set the hue to 180, but shifts it by 180 degrees.
 
 The color adjustment is implemented by the
 [Term::ANSIColor::Concise::Transform](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise%3A%3ATransform) module, which uses
-[Term::ANSIColor::Concise::ColorObject](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise%3A%3AColorObject) for color space conversions.
+[Term::ANSIColor::Concise::Color](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise%3A%3AColor) for color space conversions.
 
 See ["LABEL COLOR FOR A BACKGROUND"](#label-color-for-a-background) for an example of modifiers that
 make a text color from its background color.
@@ -612,6 +612,10 @@ If the module variable `$NO_RESET_EL` is set, or the
 `ANSICOLOR_NO_RESET_EL` environment variable is set, the _Erase Line_ sequence is not
 produced with the RESET code.  See ["RESET SEQUENCE"](#reset-sequence).
 
+The environment variable `TAC_COLOR_PACKAGE` selects the
+implementation of color calculation, `ColorObject` (default) or
+`Colouring`.  See [Term::ANSIColor::Concise::Color](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise%3A%3AColor).
+
 # COLOR TABLE
 
 The color table can be shown by the [Term::ANSIColor::Concise::Table](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise%3A%3ATable) module.
@@ -736,6 +740,11 @@ echoed arguments.
 This code and [Getopt::EX](https://metacpan.org/pod/Getopt%3A%3AEX) were originally implemented as part of
 the [App::Greple](https://metacpan.org/pod/App%3A%3AGreple) command.  It is still an intensive user of
 this module's capabilities and would be a good use case.
+
+## [Term::ANSIColor::Concise::Color](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise%3A%3AColor)
+
+The color class used by this module, and the spec of its
+implementations.
 
 ## [Graphics::ColorObject](https://metacpan.org/pod/Graphics%3A%3AColorObject)
 

@@ -36,7 +36,7 @@ Term::ANSIColor::Concise is a Perl module that provides a concise notation for g
 
 - **lib/Term/ANSIColor/Concise/Transform.pm** - Color modification engine that applies dynamic adjustments (lightness, saturation, hue shifts, luminance, complement, inverse, grayscale) using modifier syntax like `+l10`, `-s20`, `=h180`.
 
-- **lib/Term/ANSIColor/Concise/Color.pm** - Legacy color handling interface (check implementation before assuming usage patterns).
+- **lib/Term/ANSIColor/Concise/Color.pm** - Color class used by the other modules. Inherits the implementation selected by `TAC_COLOR_PACKAGE` (`ColorObject` by default, or `Colouring`, based on `Colouring::In`). Its POD has the spec an implementation must meet.
 
 - **lib/Term/ANSIColor/Concise/ColorUtils.pm** - Shared utility functions for color operations.
 

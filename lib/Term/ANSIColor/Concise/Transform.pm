@@ -16,9 +16,8 @@ our %EXPORT_TAGS = (all => [ @EXPORT_OK ]);
 use Data::Dumper;
 use List::Util qw(min max any);
 
-use aliased;
-my $Color = alias 'Term::ANSIColor::Concise::' . ($ENV{TAC_COLOR_PACKAGE} || 'ColorObject');
-sub Color { $Color }
+use Term::ANSIColor::Concise::Color;
+use constant Color => q(Term::ANSIColor::Concise::Color);
 
 sub adjust {
     my($v, $amnt, $mark, $base) = @_;
