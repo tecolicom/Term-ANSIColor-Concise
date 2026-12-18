@@ -25,11 +25,18 @@ is ref $C->hsl(16, 100, 66), $C, 'hsl makes Color';
 
 like ansi_color_24('<Coral>+G', 'x'), qr/\e\[38;2;(\d+);\1;\1m/, '+G works';
 
-# Colouring, in a separate process because @ISA is set when loaded
-{
-    local $ENV{TAC_COLOR_PACKAGE} = 'Colouring';
-    my $out = qx{$^X -Ilib -MTerm::ANSIColor::Concise=ansi_color_24 -e 'print ref(Term::ANSIColor::Concise::Color->rgb(1,2,3)), " ", ansi_color_24("<Coral>=y50", "x") =~ /38;2;/ ? "ok" : "ng"'};
-    is $out, "$C ok", 'TAC_COLOR_PACKAGE=Colouring';
+# The implementation is selected when Color is loaded, so these run in
+# a perl of their own.  Double quotes and q() work on Windows too.
+sub run_with {
+    my($package, $code) = @_;
+    local $ENV{TAC_COLOR_PACKAGE} = $package;
+    `$^X -Ilib -MTerm::ANSIColor::Concise=ansi_color_24 -e "$code" 2>&1`;
 }
+
+is run_with(Colouring => q{print ref(Term::ANSIColor::Concise::Color->rgb(1,2,3)), q( ), ansi_color_24(q(<Coral>=y50), q(x)) =~ /38;2;/ ? q(ok) : q(ng)}),
+    "$C ok", 'TAC_COLOR_PACKAGE=Colouring';
+
+like run_with(Color => q{print q(loaded)}),
+    qr/TAC_COLOR_PACKAGE=Color.*Colouring/, 'TAC_COLOR_PACKAGE=Color tells the new name';
 
 done_testing;

@@ -12,6 +12,8 @@ our @ISA;
 BEGIN {
     my $name = $ENV{TAC_COLOR_PACKAGE} || 'ColorObject';
     $name =~ /\A\w+\z/ or die "$name: invalid TAC_COLOR_PACKAGE\n";
+    $name eq 'Color'
+        and die "TAC_COLOR_PACKAGE=Color is now Colouring.\n";
     my $impl = "Term::ANSIColor::Concise::$name";
     (my $file = "$impl.pm") =~ s{::}{/}g;
     require $file;
