@@ -114,6 +114,24 @@ provides an interface to handle colors in command line options.
 
         my($line, $column) = csi_report('CPR', 2, $answer);
 
+- **color\_object**(_spec_)
+
+    Returns a color object of [Term::ANSIColor::Concise::Color](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise%3A%3AColor) made from
+    _spec_.  _spec_ is one full color in the notation of ["COLOR SPEC"](#color-spec):
+    RGB hex (`#FF7F50`, `ff7f50`, `#FFF`), RGB decimal
+    (`rgb(255,127,80)`, `(255,127,80)`), `hsl()`, `lch()`, `lab()` or
+    a color name (`<Coral>`), optionally followed by modifiers
+    (`<Coral>=y30`).  The color is the same as **ansi\_color\_24**
+    produces from it.
+
+    Anything else, such as the 256 colors (`505`, `L00`), the 16 colors,
+    effects, more than one color, or an unknown color name, is an error.
+
+    The object gives the values of the color.  For example, to tell if the
+    background of the terminal is dark:
+
+        my $dark = color_object($ENV{TERM_BGCOLOR})->luminance < 50;
+
 # COLOR SPEC
 
 A color spec is a combination of the components described below.  Any

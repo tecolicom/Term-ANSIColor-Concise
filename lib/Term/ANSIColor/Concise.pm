@@ -12,7 +12,7 @@ use Exporter 'import';
 our @EXPORT      = qw();
 our @EXPORT_OK   = qw(
     ansi_color ansi_color_24 ansi_code ansi_pair csi_code csi_report
-    cached_ansi_color
+    cached_ansi_color color_object
     map_256_to_6 map_to_256
     );
 our %EXPORT_TAGS = (all => [ @EXPORT_OK ]);
@@ -201,6 +201,51 @@ my $colorspec_re = qr{
 # What a color is for: added to 38, the number for foreground.
 use constant { FG => 0, BG => 10, UL => 20 };
 
+# RGB of a full color spec, from the captures of $colorspec_re.
+sub _fullcolor_rgb {
+    my $F = shift;
+    if (my $hex = $F->{hex}) {
+        return rgb24($hex);
+    }
+    elsif (my $dec = $F->{dec}) {
+        my @rgb = $dec =~ /\d+/g;
+        croak "Unexpected value: $dec." if grep { $_ > 255 } @rgb;
+        return @rgb;
+    }
+    elsif (my $hsl = $F->{hsl}) {
+        Color->can('hsl') or die "HSL format is not supported.\n";
+        my @hsl = $hsl =~ /\d+/g;
+        return Color->hsl(@hsl)->rgb;
+    }
+    elsif (my $lch = $F->{lch}) {
+        Color->can('lch') or die "LCHab format is not supported.\n";
+        my($L, $C, $H) = $lch =~ /-?\d+/g;
+        return Color->lch($L, $C, $H)->rgb;
+    }
+    elsif (my $lab = $F->{lab}) {
+        Color->can('lab') or die "Lab format is not supported.\n";
+        my($L, $a, $b) = $lab =~ /-?\d+/g;
+        return Color->lab($L, $a, $b)->rgb;
+    }
+    elsif (my $name = $F->{name}) {
+        require Graphics::ColorNames;
+        state $colornames = Graphics::ColorNames->new;
+        my @rgb = $colornames->rgb($name) or croak "Unknown color name: $name.";
+        return @rgb;
+    }
+    croak "Not a full color.";
+}
+
+sub color_object {
+    my $spec = shift;
+    defined $spec and $spec =~ /\A$colorspec_re\z/x and $+{fullcolor}
+        or croak "Not a full color spec: " . ($spec // 'undef') . ".";
+    my %F = %+;
+    my @rgb = _fullcolor_rgb(\%F);
+    @rgb = transform($F{mod}, @rgb) if $F{mod};
+    Color->rgb(@rgb);
+}
+
 sub ansi_numbers {
     local $_ = shift // '';
     my @numbers;
@@ -232,41 +277,8 @@ sub ansi_numbers {
         elsif ($+{uline}) {
             $target = UL;
         }
-        elsif ($+{hex}) {
-            my @rgb = rgb24($+{hex});
-            push @numbers, $rgb_numbers->(@rgb);
-        }
-        elsif (my $dec = $+{dec}) {
-            my @rgb = $dec =~ /\d+/g;
-            croak "Unexpected value: $dec." if grep { $_ > 255 } @rgb;
-            push @numbers, $rgb_numbers->(@rgb);
-        }
-        elsif (my $hsl = $+{hsl}) {
-            Color->can('hsl') or die "HSL format is not supported.\n";
-            my @hsl = $hsl =~ /\d+/g;
-            my @rgb = Color->hsl(@hsl)->rgb;
-            push @numbers, $rgb_numbers->(@rgb);
-        }
-        elsif (my $lch = $+{lch}) {
-            Color->can('lch') or die "LCHab format is not supported.\n";
-            my($L, $C, $H) = $lch =~ /-?\d+/g;
-            my @rgb = Color->lch($L, $C, $H)->rgb;
-            push @numbers, $rgb_numbers->(@rgb);
-        }
-        elsif (my $lab = $+{lab}) {
-            Color->can('lab') or die "Lab format is not supported.\n";
-            my($L, $a, $b) = $lab =~ /-?\d+/g;
-            my @rgb = Color->lab($L, $a, $b)->rgb;
-            push @numbers, $rgb_numbers->(@rgb);
-        }
-        elsif ($+{name}) {
-            require Graphics::ColorNames;
-            state $colornames = Graphics::ColorNames->new;
-            if (my @rgb = $colornames->rgb($+{name})) {
-                push @numbers, $rgb_numbers->(@rgb);
-            } else {
-                croak "Unknown color name: $+{name}.";
-            }
+        elsif ($+{fullcolor}) {
+            push @numbers, $rgb_numbers->(_fullcolor_rgb(\%F));
         }
         elsif ($+{c256}) {
             push @numbers, $color_numbers->(5, ansi256_number $+{c256});
@@ -630,6 +642,24 @@ response string resulting from the C<DSR> (Device Status Report)
 sequence as follows.
 
     my($line, $column) = csi_report('CPR', 2, $answer);
+
+=item B<color_object>(I<spec>)
+
+Returns a color object of L<Term::ANSIColor::Concise::Color> made from
+I<spec>.  I<spec> is one full color in the notation of L</COLOR SPEC>:
+RGB hex (C<#FF7F50>, C<ff7f50>, C<#FFF>), RGB decimal
+(C<rgb(255,127,80)>, C<(255,127,80)>), C<hsl()>, C<lch()>, C<lab()> or
+a color name (C<< <Coral> >>), optionally followed by modifiers
+(C<< <Coral>=y30 >>).  The color is the same as B<ansi_color_24>
+produces from it.
+
+Anything else, such as the 256 colors (C<505>, C<L00>), the 16 colors,
+effects, more than one color, or an unknown color name, is an error.
+
+The object gives the values of the color.  For example, to tell if the
+background of the terminal is dark:
+
+    my $dark = color_object($ENV{TERM_BGCOLOR})->luminance < 50;
 
 =back
 
