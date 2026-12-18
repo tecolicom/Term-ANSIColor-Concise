@@ -183,7 +183,7 @@ to use.
 
 Combination of 0..5 for 216 RGB values:
 
-    Deep          Light
+    Strong         Weak
     <----------------->
     000 111 222 333 444 : Black
     500 511 522 533 544 : Red
